@@ -10,6 +10,7 @@ and a coverage map connecting the manuscript to Lean declarations.
 | [*Eventual and Strong Eventual Notions in Public Announcements*](https://arxiv.org/abs/2609.24006) | [`EventualAndStrongEventualNotionsInPublicAnnouncements.lean`](EventualAndStrongEventualNotionsInPublicAnnouncements.lean) | [`EventualAndStrongEventualNotionsInPublicAnnouncements/COVERAGE.md`](EventualAndStrongEventualNotionsInPublicAnnouncements/COVERAGE.md) | arXiv preprint |
 | [*The Sources of Unknowability and Self-refutation in Epistemic and Dynamic Epistemic Logic*](https://arxiv.org/abs/2609.21317) | [`SourcesOfUnknowability.lean`](SourcesOfUnknowability.lean) | [`SourcesOfUnknowability/COVERAGE.md`](SourcesOfUnknowability/COVERAGE.md) | arXiv preprint; presented at the Asian Workshop on Philosophical Logic (AWPL 2026). |
 | *Properties of Public Announcements as Operators: Commutativity, Monotonicity, Idempotence, Fixed points, and Stabilization* | [`PropertiesOfPublicAnnouncementsAsOperators.lean`](PropertiesOfPublicAnnouncementsAsOperators.lean) | [`PropertiesOfPublicAnnouncementsAsOperators/COVERAGE.md`](PropertiesOfPublicAnnouncementsAsOperators/COVERAGE.md) | Manuscript |
+| *Stabilization and Convergence of Models, Truth, and Knowledge under Iterated Public Announcements* | [`StabilizationAndConvergence.lean`](StabilizationAndConvergence.lean) | [`StabilizationAndConvergence/COVERAGE.md`](StabilizationAndConvergence/COVERAGE.md) | Manuscript |
 
 ## Build
 
@@ -21,11 +22,12 @@ lake exe cache get
 lake build
 ```
 
-`lake build` checks all four paper libraries. To build one paper separately, use
+`lake build` checks all five paper libraries. To build one paper separately, use
 `lake build ClassificationSigmaValidity`,
 `lake build SourcesOfUnknowability`,
-`lake build EventualAndStrongEventualNotionsInPublicAnnouncements`, or
-`lake build PropertiesOfPublicAnnouncementsAsOperators`.
+`lake build EventualAndStrongEventualNotionsInPublicAnnouncements`,
+`lake build PropertiesOfPublicAnnouncementsAsOperators`, or
+`lake build StabilizationAndConvergence`.
 
 On Windows, use a short checkout path if Lake or a dependency fails while
 creating files under `.lake` because of the path length.
@@ -68,4 +70,14 @@ stabilization criteria, and extinction equivalences. Its audit is:
 
 ```text
 lake env lean scripts/PropertiesOfPublicAnnouncementsAsOperatorsAxiomAudit.lean
+```
+
+The stabilization and convergence development proves the relationships between
+logical convergence, finite and transfinite stabilization, and the evolution of
+belief and knowledge. It includes compactness for arbitrary K frames, explicit
+countermodels and constructions realizing any prescribed binary sequence.
+To audit it, run
+
+```text
+lake env lean scripts/StabilizationAndConvergenceAxiomAudit.lean
 ```

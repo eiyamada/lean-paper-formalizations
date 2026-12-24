@@ -1,6 +1,6 @@
 name = "leanPaperFormalizations"
 version = "0.1.0"
-defaultTargets = ["ClassificationSigmaValidity", "SourcesOfUnknowability", "EventualAndStrongEventualNotionsInPublicAnnouncements", "PropertiesOfPublicAnnouncementsAsOperators"]
+defaultTargets = ["ClassificationSigmaValidity", "SourcesOfUnknowability", "EventualAndStrongEventualNotionsInPublicAnnouncements", "PropertiesOfPublicAnnouncementsAsOperators", "StabilizationAndConvergence"]
 
 [leanOptions]
 autoImplicit = false
@@ -21,3 +21,6 @@ name = "EventualAndStrongEventualNotionsInPublicAnnouncements"
 
 [[lean_lib]]
 name = "PropertiesOfPublicAnnouncementsAsOperators"
+
+[[lean_lib]]
+name = "StabilizationAndConvergence"

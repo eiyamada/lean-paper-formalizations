@@ -1,0 +1,25 @@
+import StabilizationAndConvergence.Basic
+import StabilizationAndConvergence.BeliefDynamics
+import StabilizationAndConvergence.Compactness
+import StabilizationAndConvergence.Comparisons
+import StabilizationAndConvergence.Examples
+import StabilizationAndConvergence.Global
+import StabilizationAndConvergence.GlobalSets
+import StabilizationAndConvergence.Iteration
+import StabilizationAndConvergence.KnowledgeExample
+import StabilizationAndConvergence.LogicalConvergence
+import StabilizationAndConvergence.Models
+import StabilizationAndConvergence.Paths
+import StabilizationAndConvergence.Pointed
+import StabilizationAndConvergence.Prescribed
+import StabilizationAndConvergence.Separations
+import StabilizationAndConvergence.Sequences
+import StabilizationAndConvergence.SingleFormula
+
+/-!
+# Stabilization and Convergence of Models, Truth, and Knowledge under Iterated Public Announcements
+
+Lean formalization accompanying Eiji Yamada's manuscript.
+See `StabilizationAndConvergence/COVERAGE.md` for the correspondence
+between the 29 numbered items and their Lean declarations.
+-/
