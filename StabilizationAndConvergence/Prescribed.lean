@@ -147,6 +147,19 @@ theorem test_hub :
     · apply (alive_chain p i e a n k).mpr
       exact lt_of_le_of_ne hn (by intro he; rw [he, hk] at h; contradiction)
 
+theorem box_at_root (χ : Formula Atom Agent) :
+    (model p i true a n).Satisfies root (.box i χ) ↔
+    (model p i true a n).Satisfies hub χ := by simp [model, arrows]
+
+theorem observation_agreement :
+    ((model p i true a n).Satisfies root (observe p i) ↔ a n = true) ∧
+    ((model p i true a n).Satisfies hub (observe p i) ↔ a n = true) := by
+  have hr : (model p i true a n).Satisfies root (.atom p) := by simp [model]
+  have hh : ¬ (model p i true a n).Satisfies hub (.atom p) := by simp [model]
+  simp only [observe, Model.satisfies_or, Model.satisfies_and, Model.satisfies_neg,
+    hr, hh, true_and, not_true_eq_false, false_and, or_false, not_false_eq_true,
+    false_or, box_at_root, test_hub, iff_self, and_self]
+
 include p
 
 /-- Part 4. One announcement and one observation work simultaneously
@@ -160,20 +173,9 @@ theorem prescribed_sequence :
         (ψ ∈ truth (M.iterateUpdate φ n) w ↔ a n = true) := by
   refine ⟨alive p i, observe p i, fun a => ⟨model p i true a 0, root, fun n => ?_⟩⟩
   rw [iterate_alive]
-  have hubSat : (model p i true a n).Satisfies hub (observe p i) ↔ a n = true := by
-    have hp : ¬ (model p i true a n).Satisfies hub (.atom p) := by simp [model]
-    simp only [observe, Model.satisfies_or, Model.satisfies_and, Model.satisfies_neg,
-      hp, false_and, not_false_eq_true, true_and, false_or, test_hub]
-  have boxRoot (χ : Formula Atom Agent) :
-      (model p i true a n).Satisfies root (.box i χ) ↔
-      (model p i true a n).Satisfies hub χ := by simp [model, arrows]
-  have tr : observe p i ∈ truth (model p i true a n) root ↔ a n = true := by
-    have hp : (model p i true a n).Satisfies root (.atom p) := by simp [model]
-    change (model p i true a n).Satisfies root (observe p i) ↔ _
-    simp only [observe, Model.satisfies_or, Model.satisfies_and, Model.satisfies_neg,
-      hp, true_and, not_true_eq_false, false_and, or_false, boxRoot, test_hub]
+  obtain ⟨tr, hubSat⟩ := observation_agreement p i a n
   have be : observe p i ∈ belief (model p i true a n) root i ↔ a n = true :=
-    (boxRoot _).trans hubSat
+    (box_at_root p i a n _).trans hubSat
   have po : observe p i ∈ possible (model p i true a n) root i ↔ a n = true := by
     change (model p i true a n).Satisfies root (.dia i (observe p i)) ↔ _
     rw [Model.satisfies_dia, ← hubSat]

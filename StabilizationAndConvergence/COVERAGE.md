@@ -2,9 +2,10 @@
 
 **Stabilization and Convergence of Models, Truth, and Knowledge under Iterated
 Public Announcements**, by Eiji Yamada. The manuscript at revision
-`6f259e6282dc935989dc9764dca51c88eb8e5052` uses a single counter for its
-29 numbered items. The SHA-256 of the TeX source with LF line endings is
-`8f8962602760db8f191f227e0ceba268106fc9490180d98f04001349daa6f950`.
+`5941adaede0ddfd56af5f8e23a192f6173e7ed61` uses a single counter for its
+29 numbered items. The SHA-256 of `stabilization_convergence_models_truth_knowledge.tex`
+with LF line endings is
+`4b7fa6ed17abaa6137b781e4f4f726e0afcde91f94a0429a2629a2a8e05cbfb1`.
 
 [StabilizationAndConvergence.lean](../StabilizationAndConvergence.lean) imports
 the complete development. Names below are in `StabilizationAndConvergence`
@@ -44,7 +45,7 @@ quantifier order and hypotheses.
 | Definitions 10–11 | `Isomorphic` and `StableModulo` in [Basic.lean](Basic.lean). `TotallyBisimilar`, `GloballyEquivalent` in [Models.lean](Models.lean) use the operator library's `Bisimulates`. [Comparisons.lean](Comparisons.lean) supplies `Bisimilar`, the example `bisimilar_not_transitive` and `stable_below_iff` for an ordinal initial segment. |
 | Definitions 12–13 | `StatewiseLimit`, `UniformLimit`, `PointedIsomorphic`, `PointedBisimilar`, `PointedTotallyBisimilar`, `EquivalentAt` and `pointed_equality`. Model and point equality are Lean equality. |
 | Definitions 14–15 | `PointedLimit` allows the carrier and point to vary. `pointedLimit_orbit` specializes it to `LogicalLimit`. `bit_convergence` proves equivalence with discrete convergence via `Filter.Tendsto`. `Pointwise` and `PointStable` distinguish a formula-dependent threshold from a common threshold. |
-| Definitions 24–25 | `truth`, `belief`, `possible`, `knowledge`, `whether`, `ignorance` and `SetLimit` in [Basic.lean](Basic.lean). `positive_threshold` proves that requiring the finite bound to be at least one gives the same stabilization predicate. |
+| Definitions 24–25 | `truth`, `belief`, `possible`, `knowledge`, `whether`, `ignorance` and `SetLimit` in [Basic.lean](Basic.lean). Knowledge is true belief. Knowing whether means believing either the formula or its negation. Finite stabilization is `StableModulo Eq` with a natural threshold including zero. `positive_threshold` proves the equivalent positive-bound formulation. |
 
 ## Model and truth stabilization
 
@@ -54,7 +55,10 @@ quantifier order and hypotheses.
 | Lemma 17(1) | [Iteration.lean](Iteration.lean) proves `fixed_iff_mutual` and `stable_iff_mutual`. Reused `ordinalUpdate_eq_of_ge_of_step` and `exists_ordinalUpdate_stableStep` prove persistence and existence for arbitrary K frames. |
 | Lemma 17(2) | `common_iff_generated_fixed`, `generated_step_iff_common`, `common_sameGenerated` and `ordinal_restrict`. The last holds for any initially forward-closed set, in particular the initial generated domain. |
 | Lemma 17(3–4) | `EquivalentAt.update` and `LogicalLimit.fixed` use `Model.satisfies_announcementReduce`. `imageFinite_omega` combines the operator library's [image-finite convergence proof](../PropertiesOfPublicAnnouncementsAsOperators/ImageFinite.lean) with fixedness at omega. |
-| Theorem 18 | `model_stabilization` in [Models.lean](Models.lean) relates (3)–(7) through `FiniteFixed` and proves both implications to (2) and (1). `ordinal_model_stabilization` gives a simultaneous ordinal threshold. `Paths.point_stable_without_model_stability` and `Examples.pointwise_without_stabilization` separate the two implications. |
+| Theorem 18, finite stages | `model_stabilization` in [Models.lean](Models.lean) proves (3)–(7) and (9) equivalent through `FiniteFixed`, together with (4) → (2) → (1) and (9) → (8) → (1). Both `HasStatewiseLimit` (8) and `HasUniformLimit` (9) quantify over one limit model on the original carrier. In (8) the threshold may depend on the state and formula. In (9) it may depend only on the formula. |
+| Theorem 18, convergence | `uniformLimit_of_stable` uses the stable stage as the witness for (9). `HasUniformLimit.acrossStates` proves (9) → (3). `UniformLimit.statewise` keeps the same witness in (9) → (8), and `HasStatewiseLimit.pointwise` proves (8) → (1). |
+| Theorem 18, strictness | In [Separations.lean](Separations.lean), `path_strictness` proves (2) and (8) while refuting (4) and (9) on the image-finite paths of Remark 19. The limit is the stage at ω. `marked_strictness` proves (1) while refuting (2) and (8) on the model of Remark 16. In `marked_no_statewise_limit` each state eventually falsifies χ = ◇ᵢ⊤ ∧ ¬◇ᵢ◇ᵢ⊤, yet the centre always satisfies ◇ᵢχ. |
+| Theorem 18, ordinal stages | `ordinal_model_stabilization` supplies one threshold for all nine conditions, using the fixed model at that threshold for (8) and (9). It also proves stabilization modulo isomorphism, total bisimilarity and global logical equivalence. |
 | Remarks 19–20 | [Paths.lean](Paths.lean) uses coordinates `(d,m,j)` for height `j` on copy `m` of the path of length `d+j`. `path_orbit`, `path_isomorphic`, `path_unequal` and `path_omega_empty` prove the change at the limit. `path_separation` gives all three comparison failures. `stable_iff_global_tail` and `stable_iff_structural_tail` prove the specified-stage equivalences. |
 | Theorem 21 | [Compactness.lean](Compactness.lean) proves `realize_eventual_theory` and `hasLimit_iff_pointwise` by first-order compactness, using only the modal translations at the distinguished point. [Pointed.lean](Pointed.lean) proves `pointed_stabilization`, `generated_imageFinite` and `pointStable_iff_of_imageFinite`. `EquivalentAt.common` transfers nested boxes along a given positive path. `marked_separation` and `Examples.stable_without_common` witness strictness. `ordinal_model_stabilization` supplies all five ordinal conclusions. |
 | Theorem 22 | [SingleFormula.lean](SingleFormula.lean) proves `SingleFormula.finite` by a dependent disjoint union and `SingleFormula.transfinite` by ordinal persistence. `finite_strict` and `transfinite_strict` use the same announcement and test ◇ᵢ⊤. `Examples.live_ordinal_unbounded` witnesses a change immediately after any candidate ordinal. |
@@ -70,6 +74,7 @@ quantifier order and hypotheses.
 | Theorem 28(1–3) | [BeliefDynamics.lean](BeliefDynamics.lean) proves `BeliefDynamics.belief_subset_iff_possible_subset`, `belief_monotonicity`, `possible_monotonicity`, `belief_possible_stable_k45`, `knowledge_monotonicity` and `knowledge_stable_k45`. The two knowledge directions use the distinct starting indices of the theorem. Only the initial successor set at the chosen point and agent needs to be finite for the K45 knowledge result. |
 | Theorem 28(4–5) | [Prescribed.lean](Prescribed.lean) proves `Prescribed.prescribed_sequence` and `Prescribed.prescribed_announcement` for every `Nat → Bool`. The same formulas work for all sequences. In (5) the unused extra root is isolated outside the generated component. |
 | Remark 29 | [KnowledgeExample.lean](KnowledgeExample.lean) proves `KnowledgeExample.initial_s5`, `iterate`, `constant_belief`, `failure` and `infinite_successors`. The first two knowledge sets agree, the third is a proper subset, and the third and fourth are incomparable. `BeliefDynamics.impossible_tail` proves the permanent loss of possibilities and vacuity of belief after the announcement becomes impossible. |
+| Concluding remarks | `marked_knowledge_gain` in [Separations.lean](Separations.lean) proves that each truthful announcement in Remark 16 adds knowledge of ¬pₙ. In [Anticipation.lean](Anticipation.lean), `Prescribed.forecast` reduces χₙ = [↑φ]ⁿψ to a static formula. `Prescribed.anticipation_iff` and `Prescribed.anticipation` show that at stage zero the agent knows the correct sign of every future observation in Theorem 28(4). |
 
 ## Verification
 
