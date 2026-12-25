@@ -1,3 +1,4 @@
+import StabilizationAndConvergence.Anticipation
 import StabilizationAndConvergence.Basic
 import StabilizationAndConvergence.BeliefDynamics
 import StabilizationAndConvergence.Compactness

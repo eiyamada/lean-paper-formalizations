@@ -1,7 +1,7 @@
 import StabilizationAndConvergence.Pointed
 import PropertiesOfPublicAnnouncementsAsOperators.Preservation
 
-/-! # Theorem 18 and Remark 20. Stabilization of a fixed model -/
+/-! # Theorem 18 and Remark 20. Stabilization and convergence of a fixed model -/
 
 namespace StabilizationAndConvergence
 
@@ -42,6 +42,30 @@ def UniformLimit {ι : Type*} [LE ι] (f : ι → Model World Atom Agent)
     (M : Model World Atom Agent) :=
   ∀ ψ, ∃ N, ∀ n, N ≤ n → ∀ x, (f n).Satisfies x ψ ↔ M.Satisfies x ψ
 
+/-- Theorem 18 (8). A single model on the original carrier witnesses
+convergence simultaneously at every state. -/
+def HasStatewiseLimit (M : Model World Atom Agent) (φ : Formula Atom Agent) :=
+  ∃ B : Model World Atom Agent, StatewiseLimit (M.iterateUpdate φ) B
+
+/-- Theorem 18 (9). The bound for each formula works at every state. -/
+def HasUniformLimit (M : Model World Atom Agent) (φ : Formula Atom Agent) :=
+  ∃ B : Model World Atom Agent, UniformLimit (M.iterateUpdate φ) B
+
+theorem UniformLimit.statewise {ι : Type*} [LE ι] {f : ι → Model World Atom Agent}
+    (h : UniformLimit f M) : StatewiseLimit f M := by
+  intro x ψ
+  obtain ⟨N, hN⟩ := h ψ
+  exact ⟨N, fun n hn => hN n hn x⟩
+
+theorem HasUniformLimit.statewise (h : HasUniformLimit M φ) : HasStatewiseLimit M φ := by
+  obtain ⟨B, hB⟩ := h
+  exact ⟨B, hB.statewise⟩
+
+theorem HasStatewiseLimit.pointwise (h : HasStatewiseLimit M φ) (x : World) :
+    Pointwise M x φ := by
+  obtain ⟨B, hB⟩ := h
+  exact hasLimit_iff_pointwise.mp ⟨World, B, x, hB x⟩
+
 theorem Isomorphic.total [Nonempty World] (h : Isomorphic M A) : TotallyBisimilar M A := by
   obtain ⟨f, hv, hr⟩ := h
   refine ⟨fun x y => f x = y, ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩,
@@ -81,6 +105,13 @@ def AcrossBoth (M : Model World Atom Agent) (φ : Formula Atom Agent) :=
 def FiniteFixed (M : Model World Atom Agent) (φ : Formula Atom Agent) :=
   ∃ N, M.iterateUpdate φ N = M.iterateUpdate φ (N+1)
 
+/-- (9) → (3). Compare both stages with the same limit at each state. -/
+theorem HasUniformLimit.acrossStates (h : HasUniformLimit M φ) : AcrossStates M φ := by
+  obtain ⟨B, hB⟩ := h
+  intro ψ
+  obtain ⟨N, hN⟩ := hB ψ
+  exact ⟨N, fun x n hn => (hN n hn x).trans (hN N le_rfl x).symm⟩
+
 theorem AcrossStates.fixed (h : AcrossStates M φ) : FiniteFixed M φ := by
   obtain ⟨N, hN⟩ := h φ
   refine ⟨N+1, Eq.symm (fixed_iff_mutual.mpr ?_)⟩
@@ -93,13 +124,28 @@ theorem FiniteFixed.tail (h : FiniteFixed M φ) : StableModulo Eq (M.iterateUpda
   | base => rfl
   | succ n _ ih => rw [Model.iterateUpdate_succ, ih]; exact hN.symm
 
+/-- (7) → (9) with the stable stage itself as the limit model. -/
+theorem uniformLimit_of_stable (h : StableModulo Eq (M.iterateUpdate φ)) :
+    HasUniformLimit M φ := by
+  obtain ⟨N, hN⟩ := h
+  exact ⟨M.iterateUpdate φ N, fun ψ => ⟨N, fun n hn x =>
+    Model.satisfies_congr (hN n hn) x ψ⟩⟩
+
+theorem uniformLimit_iff_fixed : HasUniformLimit M φ ↔ FiniteFixed M φ :=
+  ⟨fun h => h.acrossStates.fixed, fun h => uniformLimit_of_stable h.tail⟩
+
+/-- Theorem 18. Conditions (3)–(7) and (9) have (6) as their common
+equivalent. The last four implications are separated in Separations.lean. -/
 theorem model_stabilization (M : Model World Atom Agent) (φ : Formula Atom Agent) :
     (AcrossStates M φ ↔ FiniteFixed M φ) ∧
     (AcrossBoth M φ ↔ FiniteFixed M φ) ∧
     ((∃ N, Mutual (M.iterateUpdate φ N) φ) ↔ FiniteFixed M φ) ∧
     (StableModulo Eq (M.iterateUpdate φ) ↔ FiniteFixed M φ) ∧
-    (FiniteFixed M φ → ∀ x, PointStable M x φ) ∧
-    ((∀ x, PointStable M x φ) → ∀ x, Pointwise M x φ) := by
+    (HasUniformLimit M φ ↔ FiniteFixed M φ) ∧
+    (AcrossBoth M φ → ∀ x, PointStable M x φ) ∧
+    ((∀ x, PointStable M x φ) → ∀ x, Pointwise M x φ) ∧
+    (HasUniformLimit M φ → HasStatewiseLimit M φ) ∧
+    (HasStatewiseLimit M φ → ∀ x, Pointwise M x φ) := by
   have both : FiniteFixed M φ → AcrossBoth M φ := by
     intro h
     obtain ⟨N, hN⟩ := h.tail
@@ -108,13 +154,13 @@ theorem model_stabilization (M : Model World Atom Agent) (φ : Formula Atom Agen
     rintro ⟨N, h⟩ ψ
     exact ⟨N, fun x => h x ψ⟩
   refine ⟨⟨AcrossStates.fixed, fun h => states (both h)⟩,
-    ⟨fun h => (states h).fixed, both⟩, ?_, ⟨?_, FiniteFixed.tail⟩, ?_,
-    fun h x => (h x).pointwise⟩
+    ⟨fun h => (states h).fixed, both⟩, ?_, ⟨?_, FiniteFixed.tail⟩,
+    uniformLimit_iff_fixed, ?_, fun h x => (h x).pointwise,
+    HasUniformLimit.statewise, HasStatewiseLimit.pointwise⟩
   · exact exists_congr fun N => fixed_iff_mutual.symm.trans eq_comm
   · rintro ⟨N, hN⟩
     exact ⟨N, (hN _ (Nat.le_succ N)).symm⟩
-  · intro h x
-    obtain ⟨N, hN⟩ := both h
+  · rintro ⟨N, hN⟩ x
     exact ⟨N, fun n hn ψ => hN x ψ n hn⟩
 
 /-- Remark 20. A comparison with *every* later ordinal includes a fixed
@@ -146,7 +192,8 @@ theorem stable_iff_structural_tail [Nonempty World] (M : Model World Atom Agent)
     (stable_iff_global_tail M φ α).mpr fun β hb => (h β hb).global⟩⟩
 
 /-- Theorems 18 and 21 at ordinal time. One stage works simultaneously
-for the whole model and all its generated submodels and observations. -/
+for the whole model and all its generated submodels and observations.
+The model at this stage witnesses both (8) and (9) of Theorem 18. -/
 theorem ordinal_model_stabilization [Nonempty World] (M : Model World Atom Agent)
     (φ : Formula Atom Agent) :
     ∃ α : Ordinal.{0}, Mutual (ordinalUpdate M φ α) φ ∧
